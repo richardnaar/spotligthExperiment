@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 This experiment was created using PsychoPy3 Experiment Builder (v2026.1.1),
-    on juuli 22, 2026, at 14:52
+    on august 02, 2026, at 19:50
 If you publish work using this script the most relevant publication is:
 
     Peirce J, Gray JR, Simpson S, MacAskill M, Höchenberger R, Sogo H, Kastman E, Lindeløv JK. (2019) 
@@ -725,25 +725,6 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         depth=-1.0);
     
     # --- Initialize components for Routine "trial" ---
-    # Run 'Begin Experiment' code from presentStim
-    import copy
-    
-    # initialize 'Speaker'
-    deviceManager.addDevice(
-        deviceName='Speaker',
-        index=6.0,
-        name='Speakers (Realtek(R) Audio)', # Speakers (Realtek(R) Audio)  Headphones (Realtek(R) Audio)
-        deviceClass='psychopy.hardware.speaker.SpeakerDevice',
-        resample=True,
-        latencyClass=1,
-    )
-    
-    
-    mySound = sound.Sound('A', stereo=True, hamming=True, secs=0.100, speaker='Speaker', name='mySound')
-    
-    if expInfo['eyeTracker'] == '1':
-        trainingList = ['experiment','training']
-    
     image_a = visual.ImageStim(
         win=win,
         name='image_a', units='deg', 
