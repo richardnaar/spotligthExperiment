@@ -68,9 +68,26 @@ The final four blocks, comprising the last third of the training session, are in
 
 ### Audio configuration
 
-Open the PsychoPy Device Manager using the speaker icon in the top toolbar. Ensure that the device named `Speakers` corresponds to the physical speakers or headphones used in the experiment (e.g., `Speakers (Realtek(R) Audio)`). If necessary, select **Add device**, add the correct output device, and remove unused devices. Keep the latency mode set to **Shared low-latency (recommended)**. Audio configuration may require additional attention on macOS; more detailed instructions will be added.
+The audio output must be configured in both the PsychoPy Device Manager and the `define_vars` code component. Repeat these checks whenever the experiment is moved to another computer or a different audio device is used. Device indices may also change after audio devices or drivers are added, removed, or reconfigured.
 
-> **Note:**
+1. Open the PsychoPy Device Manager using the speaker icon in the top toolbar. Ensure that the device named `Speakers` corresponds to the physical speakers or headphones to be used in the experiment (e.g., `Speakers (Realtek(R) Audio)`). If necessary, select **Add device**, add the correct output device, and remove unused devices. Keep the latency mode set to **Shared low-latency (recommended)**.
+2. Note the exact **device index** and **device name** associated with the selected output.
+3. Open the `setup` routine, select the `define_vars` code component, and go to the **Begin Experiment** tab.
+4. In the `deviceManager.addDevice(...)` call, replace the values of `index` and `name` with the values corresponding to the device selected in the Device Manager. For example:
+
+   ```python
+   deviceManager.addDevice(
+       deviceName='Speaker',
+       index=9.0,
+       name='Speakers (Realtek(R) Audio)',
+       deviceClass='psychopy.hardware.speaker.SpeakerDevice',
+       resample=True,
+       latencyClass=1,
+   )
+   ```
+
+   The values shown above are examples from one computer and should not be assumed to work on another. Change both `index` and `name`; leave `deviceName='Speaker'`, `deviceClass`, `resample`, and `latencyClass` unchanged.
+5. Before beginning practice or data collection, verify that both the lower target-pair tone and the higher correct-response tone are played through the intended output device.
 
 ### Eye-tracking setup
 

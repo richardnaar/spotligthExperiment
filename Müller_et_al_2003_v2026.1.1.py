@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 This experiment was created using PsychoPy3 Experiment Builder (v2026.1.1),
-    on august 02, 2026, at 19:50
+    on august 12, 2026, at 12:59
 If you publish work using this script the most relevant publication is:
 
     Peirce J, Gray JR, Simpson S, MacAskill M, Höchenberger R, Sogo H, Kastman E, Lindeløv JK. (2019) 
@@ -414,11 +414,12 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     # core.rush(True, realtime=True)
     import copy
     
+    # Please change the settings below
     # initialize 'Speaker'
     deviceManager.addDevice(
         deviceName='Speaker',
-        index=6.0, # Most probably needs to be changed
-        name='Speakers (Realtek(R) Audio) ', # # Most probably needs to be changed, e.g. Speakers (Realtek(R) Audio)  Headphones (Realtek(R) Audio) Headphones (LE_WH-1000XM3)
+        index=9.0, # Most probably needs to be changed
+        name='Speakers (Realtek(R) Audio)', # # Most probably needs to be changed, e.g. Speakers (Realtek(R) Audio)  Headphones (Realtek(R) Audio) Headphones (LE_WH-1000XM3)
         deviceClass='psychopy.hardware.speaker.SpeakerDevice',
         resample=True,
         latencyClass=1,
