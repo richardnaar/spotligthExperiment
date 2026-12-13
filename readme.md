@@ -66,28 +66,68 @@ The final four blocks, comprising the last third of the training session, are in
 
 > **Note:** `EEG` is set to `0` by default. This default can be changed by reordering the choices in the Experiment Info settings.
 
+### Light sensor and optical triggers
+
+To enable optical triggers, set `lightTrig` to `1` in the Experiment Info dialog. Set it to `0` to disable them. Optical triggers can be used independently of or simultaneously with parallel-port triggers (`EEG`).
+
+Place the light sensor over the white patch at the **bottom-left edge of the screen**, approximately 6% of the screen width from the left. Cover the patch so that the participant cannot see it. Record the sensor signal alongside the EEG.
+
+To verify that the sensor is working correctly, leave the second instruction screen open for at least 2 seconds and check that the recorded signal changes and returns to baseline.
+
+The patch lights up at the onset of the first stimulus presentation of each experimental trial. Pulse duration identifies the attended locations. No trial pulses are presented during practice or training. Target pairs and participant responses do not produce separate optical triggers.
+
+**Trial and instruction pulse durations are hard-coded in frames.** Consequently, their duration in milliseconds depends on the monitor refresh rate. For example, 12 frames correspond to 50 ms at 240 Hz and 200 ms at 60 Hz.
+
+| Marker | Duration (frames) | Duration at 240 Hz (ms) |
+| --- | ---: | ---: |
+| `1+2` | 12 | 50 |
+| `1+3` | 36 | 150 |
+| `2+4` | 60 | 250 |
+| `3+4` | 84 | 350 |
+| Instruction check | 102 | 425 |
+
+#### EOG calibration triggers
+
+When both `eogCalib` and `lightTrig` are enabled, an optical trigger is presented at the beginning of the sampling period for each calibration point. The central fixation point is presented first, followed by the remaining locations in randomized order.
+
+EOG calibration trigger durations are automatically adjusted according to the selected `refreshRate` to maintain the following nominal durations across monitors.
+
+| Horizontal position (degrees) | Duration (ms) |
+| ---: | ---: |
+| −8° | 500 |
+| −3° | 600 |
+| −1° | 700 |
+| 0° | 800 |
+| +1° | 900 |
+| +3° | 1,000 |
+| +8° | 1,100 |
+
+**Note:** At 60 and 120 Hz, some calibration and experimental trial pulses have identical durations. Calibration periods should therefore be identified separately before decoding experimental triggers.
+
+Before data collection, verify the recorded pulse durations using the intended monitor refresh rate and recording equipment. Check that the decoded sequence of experimental conditions corresponds to the `attendCond` column in the PsychoPy CSV file.
+
 ### Audio configuration
 
-The audio output must be configured in both the PsychoPy Device Manager and the `define_vars` code component. Repeat these checks whenever the experiment is moved to another computer or a different audio device is used. Device indices may also change after audio devices or drivers are added, removed, or reconfigured.
+By default, the experiment does not specify a particular audio output device, allowing it to be used on different computers without modifying the experimental code.
 
-1. Open the PsychoPy Device Manager using the speaker icon in the top toolbar. Ensure that the device named `Speakers` corresponds to the physical speakers or headphones to be used in the experiment (e.g., `Speakers (Realtek(R) Audio)`). If necessary, select **Add device**, add the correct output device, and remove unused devices. Keep the latency mode set to **Shared low-latency (recommended)**.
-2. Note the exact **device index** and **device name** associated with the selected output.
-3. Open the `setup` routine, select the `define_vars` code component, and go to the **Begin Experiment** tab.
-4. In the `deviceManager.addDevice(...)` call, replace the values of `index` and `name` with the values corresponding to the device selected in the Device Manager. For example:
+1. Open the PsychoPy Device Manager using the speaker icon in the top toolbar. Ensure that the appropriate audio output device is available. Keep the latency mode set to **Shared low-latency (recommended)**.
+2. Open the `setup` routine, select the `define_vars` code component, and go to the **Begin Experiment** tab.
+3. Ensure that both `index` and `name` are set to `None` in the `deviceManager.addDevice(...)` call, as shown below:
 
    ```python
    deviceManager.addDevice(
        deviceName='Speaker',
-       index=9.0,
-       name='Speakers (Realtek(R) Audio)',
+       index=None, # Specify manually only if needed
+       name=None, # Specify manually only if needed
        deviceClass='psychopy.hardware.speaker.SpeakerDevice',
        resample=True,
        latencyClass=1,
    )
    ```
 
-   The values shown above are examples from one computer and should not be assumed to work on another. Change both `index` and `name`; leave `deviceName='Speaker'`, `deviceClass`, `resample`, and `latencyClass` unchanged.
-5. Before beginning practice or data collection, verify that both the lower target-pair tone and the higher correct-response tone are played through the intended output device.
+4. Before beginning practice or data collection, verify that both the lower target-pair tone and the higher correct-response tone are played through the intended output device. Repeat this check whenever the experiment is moved to another computer or a different audio device is used.
+
+**Troubleshooting:** If PsychoPy fails to initialise the audio device or the tones are played through an unintended output device, check the audio settings in PsychoPy preferences and the Device Manager. If necessary, manually specify the device index and exact device name in the code above. Note that device indices and names may change after audio devices or drivers are added, removed, or reconfigured.
 
 ### Eye-tracking setup
 

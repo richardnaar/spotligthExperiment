@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 This experiment was created using PsychoPy3 Experiment Builder (v2026.1.1),
-    on august 12, 2026, at 12:59
+    on detsember 13, 2026, at 20:11
 If you publish work using this script the most relevant publication is:
 
     Peirce J, Gray JR, Simpson S, MacAskill M, Höchenberger R, Sogo H, Kastman E, Lindeløv JK. (2019) 
@@ -42,7 +42,7 @@ deviceManager = hardware.DeviceManager()
 _thisDir = os.path.dirname(os.path.abspath(__file__))
 # store info about the experiment session
 psychopyVersion = '2026.1.1'
-expName = 'Müller_et_al_2003_v2026.1.1'  # from the Builder filename that created this script
+expName = 'Müller_et_al_2003_v2026.1.1_123'  # from the Builder filename that created this script
 expVersion = ''
 # a list of functions to run when the experiment ends (starts off blank)
 runAtExit = []
@@ -58,6 +58,7 @@ expInfo = {
     'eyeTracker': [0,1],
     'eogCalib': [0,1],
     'maxLum': '0.5',
+    'lightTrig': [1,0],
     'trainingSession': [0,1],
     'date|hid': data.getDateStr(),
     'expName|hid': expName,
@@ -134,7 +135,7 @@ def setupData(expInfo, dataDir=None):
     # data file name stem = absolute path + name; later add .psyexp, .csv, .log, etc
     if dataDir is None:
         dataDir = _thisDir
-    filename = u'data/%s_%s_%s' % (expInfo['participant'], expName, expInfo['date'])
+    filename = u'data/%s_%s_%s_%s' % (expInfo['participant'], expInfo['trainingSession'], expName, expInfo['date'])
     # make sure filename is relative to dataDir
     if os.path.isabs(filename):
         dataDir = os.path.commonprefix([dataDir, filename])
@@ -144,7 +145,7 @@ def setupData(expInfo, dataDir=None):
     thisExp = data.ExperimentHandler(
         name=expName, version=expVersion,
         extraInfo=expInfo, runtimeInfo=None,
-        originPath='C:\\Users\\pcadmin\\Documents\\dok\\TARU\\PROJEKTID\\EEGManyLabs\\Task\\spotlight_replication\\Müller_et_al_2003_v2026.1.1.py',
+        originPath='C:\\Users\\richard1\\OneDrive - Tartu Ülikool\\Otse UT arvutist\\Dokumendid\\0dokumendid\\dok\\TARU\\PROJEKTID\\EEGManyLabs\\Task\\spotlight_replication\\Müller_et_al_2003_v2026.1.1_123.py',
         savePickle=True, saveWideText=True,
         dataFileName=dataDir + os.sep + filename, sortColumns='time'
     )
@@ -416,19 +417,27 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
     
     # Please change the settings below
     # initialize 'Speaker'
+    #deviceManager.addDevice(
+    #    deviceName='Speaker',
+    #    index=9.0, # Most probably needs to be changed
+    #    name='Speakers (Realtek(R) Audio)', # # Most probably needs to be changed, e.g. Speakers (Realtek(R) Audio)  Headphones (Realtek(R) Audio) Headphones (LE_WH-1000XM3) etc
+    #    deviceClass='psychopy.hardware.speaker.SpeakerDevice',
+    #    resample=True,
+    #    latencyClass=1,
+    #)
+    
     deviceManager.addDevice(
         deviceName='Speaker',
-        index=9.0, # Most probably needs to be changed
-        name='Speakers (Realtek(R) Audio)', # # Most probably needs to be changed, e.g. Speakers (Realtek(R) Audio)  Headphones (Realtek(R) Audio) Headphones (LE_WH-1000XM3)
+        index=None, # Most probably needs to be changed
+        name=None, # # Most probably needs to be changed, e.g. Speakers (Realtek(R) Audio)  Headphones (Realtek(R) Audio) Headphones (LE_WH-1000XM3)
         deviceClass='psychopy.hardware.speaker.SpeakerDevice',
         resample=True,
         latencyClass=1,
     )
     
-    
     mySound = sound.Sound('A', stereo=True, hamming=True, secs=0.100, speaker='Speaker', name='mySound')
     
-    if expInfo['eyeTracker'] == '1':
+    if expInfo['eyeTracker']:
         trainingList = ['experiment','training']
     
     if expInfo['EEG'] == '1':
@@ -469,12 +478,27 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         '3+4': '0011', 
         '0': '0001',# positions from left to right
         '1': '0010',
-        '2': '0011',
-        '3': '0100',
-        '4': '0101',
-        '5': '0110',
-        '6': '0111'
+        '2': '0100',
+        '3': '1000',
+        '4': '1101',
+        '5': '1110',
+        '6': '1111'
         }
+    
+    trigdiclight = {
+        '1+2': '12', 
+        '1+3': '36', 
+        '2+4': '60', 
+        '3+4': '84', 
+        'test': '102',
+        '0': '120',# positions from left to right
+        '1': '144',
+        '2': '168',
+        '3': '192',
+        '4': '216',
+        '5': '240',
+        '6': '264'
+    }
     
     
     trigN = str()
@@ -539,6 +563,42 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         'stimuli/rect_ul.png',
         'stimuli/rect_target.png'
     ]
+    
+    # test approach: 24-08-26 START
+    
+    # Preload every symbol at every possible location.
+    # stim_bank[position][symbol]
+    stim_bank = []
+    
+    for pos_idx, pos in enumerate(xys):
+        position_stims = []
+    
+        for symbol_idx, image_file in enumerate(imageArray):
+            stim = visual.ImageStim(
+                win=win,
+                name=f'preloaded_{pos_idx}_{symbol_idx}',
+                units='deg',
+                image=image_file,
+                mask=None,
+                anchor='center',
+                ori=0.0,
+                pos=pos,
+                size=symbolSize,
+                color=[1, 1, 1],
+                colorSpace='rgb',
+                opacity=1,
+                flipHoriz=False,
+                flipVert=False,
+                texRes=128,
+                interpolate=True,
+                autoLog=False
+            )
+    
+            position_stims.append(stim)
+    
+        stim_bank.append(position_stims)
+    
+    # test approach: 24-08-26 END
     
     # 4x as many target stimuli in the set should give 
     # (random sampling without replacement) aprox. 70% trials with 1-3 target pairs
@@ -631,6 +691,17 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         languageStyle='LTR',
         depth=-1.0);
     intro_key = keyboard.Keyboard(deviceName='defaultKeyboard')
+    etRecord_intro = EyetrackerControl(
+        tracker=eyetracker,
+        actionType='Start Only'
+    )
+    light_trig_test = visual.Rect(
+        win=win, name='light_trig_test',units='norm', 
+        width=(0.1, 0.1)[0], height=(0.1, 0.1)[1],
+        ori=0.0, pos=(-0.875, -1), draggable=False, anchor='center',
+        lineWidth=1.0,
+        colorSpace='rgb', lineColor='white', fillColor='white',
+        opacity=None, depth=-4.0, interpolate=True)
     
     # --- Initialize components for Routine "calib_instr" ---
     calib_instr_on_screen = visual.TextStim(win=win, name='calib_instr_on_screen',
@@ -673,6 +744,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
             return pos
         else:
             raise ValueError("Unknown layout: " + str(layout))
+    light_dur = 0
     calib_dot = visual.ShapeStim(
         win=win, name='calib_dot',units='deg', 
         size=(0.5, 0.5), vertices='circle',
@@ -687,6 +759,13 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         color='white', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
         depth=-2.0);
+    light_trig_eog = visual.Rect(
+        win=win, name='light_trig_eog',units='norm', 
+        width=(0.1, 0.1)[0], height=(0.1, 0.1)[1],
+        ori=0.0, pos=(-0.875, -1), draggable=False, anchor='center',
+        lineWidth=1.0,
+        colorSpace='rgb', lineColor='white', fillColor='white',
+        opacity=None, depth=-3.0, interpolate=True)
     
     # --- Initialize components for Routine "cond_intro" ---
     # Run 'Begin Experiment' code from hands
@@ -726,51 +805,26 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         depth=-1.0);
     
     # --- Initialize components for Routine "trial" ---
-    image_a = visual.ImageStim(
-        win=win,
-        name='image_a', units='deg', 
-        image='stimuli/rect_target.png', mask=None, anchor='center',
-        ori=0.0, pos=[xys[0]], draggable=False, size=symbolSize,
-        color=[1,1,1], colorSpace='rgb', opacity=None,
-        flipHoriz=False, flipVert=False,
-        texRes=128.0, interpolate=True, depth=-1.0)
-    image_b = visual.ImageStim(
-        win=win,
-        name='image_b', units='deg', 
-        image='stimuli/rect_target.png', mask=None, anchor='center',
-        ori=0.0, pos=[xys[1]], draggable=False, size=symbolSize,
-        color=[1,1,1], colorSpace='rgb', opacity=None,
-        flipHoriz=False, flipVert=False,
-        texRes=128.0, interpolate=True, depth=-2.0)
-    image_c = visual.ImageStim(
-        win=win,
-        name='image_c', units='deg', 
-        image='stimuli/rect_target.png', mask=None, anchor='center',
-        ori=0.0, pos=[xys[2]], draggable=False, size=symbolSize,
-        color=[1,1,1], colorSpace='rgb', opacity=None,
-        flipHoriz=False, flipVert=False,
-        texRes=128.0, interpolate=True, depth=-3.0)
-    image_d = visual.ImageStim(
-        win=win,
-        name='image_d', units='deg', 
-        image='stimuli/rect_target.png', mask=None, anchor='center',
-        ori=0.0, pos=[xys[3]], draggable=False, size=symbolSize,
-        color=[1,1,1], colorSpace='rgb', opacity=None,
-        flipHoriz=False, flipVert=False,
-        texRes=128.0, interpolate=True, depth=-4.0)
     fix_trial = visual.TextStim(win=win, name='fix_trial',
         text='+',
         font='Open Sans',
         pos=(0, 0), draggable=False, height=1.0, wrapWidth=None, ori=0.0, 
         color='white', colorSpace='rgb', opacity=None, 
         languageStyle='LTR',
-        depth=-5.0);
+        depth=-1.0);
     roi = visual.ROI(win, name='roi', device=eyetracker,
         debug=False,
         shape='circle',
         pos=(0, 0), size=(2, 2), 
-        anchor='center', ori=0.0, depth=-6
+        anchor='center', ori=0.0, depth=-2
         )
+    light_trig = visual.Rect(
+        win=win, name='light_trig',units='norm', 
+        width=(0.1, 0.1)[0], height=(0.1, 0.1)[1],
+        ori=0.0, pos=(-0.875, -1), draggable=False, anchor='center',
+        lineWidth=1.0,
+        colorSpace='rgb', lineColor='white', fillColor='white',
+        opacity=None, depth=-3.0, interpolate=True)
     
     # --- Initialize components for Routine "outro" ---
     outro_text = visual.TextStim(win=win, name='outro_text',
@@ -848,7 +902,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
         # create an object to store info about Routine setup
         setup = data.Routine(
             name='setup',
-            components=[intro_text, intro_key],
+            components=[intro_text, intro_key, etRecord_intro, light_trig_test],
         )
         setup.status = NOT_STARTED
         continueRoutine = True
@@ -914,7 +968,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
             waitOnFlip = False
             
             # if intro_key is starting this frame...
-            if intro_key.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+            if intro_key.status == NOT_STARTED and tThisFlip >= 1-frameTolerance:
                 # keep track of start time/frame for later
                 intro_key.frameNStart = frameN  # exact frame index
                 intro_key.tStart = t  # local t and not account for scr refresh
@@ -935,6 +989,59 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                     intro_key.duration = _intro_key_allKeys[-1].duration
                     # a response ends the routine
                     continueRoutine = False
+            
+            # *etRecord_intro* updates
+            
+            # if etRecord_intro is starting this frame...
+            if etRecord_intro.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
+                # keep track of start time/frame for later
+                etRecord_intro.frameNStart = frameN  # exact frame index
+                etRecord_intro.tStart = t  # local t and not account for scr refresh
+                etRecord_intro.tStartRefresh = tThisFlipGlobal  # on global time
+                win.timeOnFlip(etRecord_intro, 'tStartRefresh')  # time at next scr refresh
+                # add timestamp to datafile
+                thisExp.timestampOnFlip(win, 'etRecord_intro.started')
+                # update status
+                etRecord_intro.status = STARTED
+                etRecord_intro.start()
+            if etRecord_intro.status == STARTED:
+                etRecord_intro.tStop = t  # not accounting for scr refresh
+                etRecord_intro.tStopRefresh = tThisFlipGlobal  # on global time
+                etRecord_intro.frameNStop = frameN  # exact frame index
+                etRecord_intro.status = FINISHED
+            
+            # *light_trig_test* updates
+            
+            # if light_trig_test is starting this frame...
+            if light_trig_test.status == NOT_STARTED and expInfo['lightTrig'] and (intro.thisN > 0):
+                # keep track of start time/frame for later
+                light_trig_test.frameNStart = frameN  # exact frame index
+                light_trig_test.tStart = t  # local t and not account for scr refresh
+                light_trig_test.tStartRefresh = tThisFlipGlobal  # on global time
+                win.timeOnFlip(light_trig_test, 'tStartRefresh')  # time at next scr refresh
+                # add timestamp to datafile
+                thisExp.timestampOnFlip(win, 'light_trig_test.started')
+                # update status
+                light_trig_test.status = STARTED
+                light_trig_test.setAutoDraw(True)
+            
+            # if light_trig_test is active this frame...
+            if light_trig_test.status == STARTED:
+                # update params
+                pass
+            
+            # if light_trig_test is stopping this frame...
+            if light_trig_test.status == STARTED:
+                if frameN >= (light_trig_test.frameNStart + 102):
+                    # keep track of stop time/frame for later
+                    light_trig_test.tStop = t  # not accounting for scr refresh
+                    light_trig_test.tStopRefresh = tThisFlipGlobal  # on global time
+                    light_trig_test.frameNStop = frameN  # exact frame index
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'light_trig_test.stopped')
+                    # update status
+                    light_trig_test.status = FINISHED
+                    light_trig_test.setAutoDraw(False)
             
             # check for quit (typically the Esc key)
             if defaultKeyboard.getKeys(keyList=["escape"]):
@@ -1510,7 +1617,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
             # create an object to store info about Routine cond_setup
             cond_setup = data.Routine(
                 name='cond_setup',
-                components=[calib_dot, calib_text_on_screen],
+                components=[calib_dot, calib_text_on_screen, light_trig_eog],
             )
             cond_setup.status = NOT_STARTED
             continueRoutine = True
@@ -1520,6 +1627,47 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 nTrials = 10 # trials per each row in the condition table
             else:
                 nTrials = 40
+            
+            from itertools import combinations
+            
+            pairPercent = 70  # Set to 75 for the alternative allocation.
+            nSymbolSteps = 17
+            minPairGap = 6   # In symbol updates, including in the slow trials.
+            
+            if pairPercent not in (70, 75):
+                raise ValueError("Choose 70 or 75 for pairPercent")
+            
+            if nTrials == 40:
+                if pairPercent == 75:
+                    halfCounts = [0]*6 + [1]*6 + [2]*4 + [3]*4
+                else:
+                    halfCounts = [0]*5 + [1]*7 + [2]*5 + [3]*3
+                firstHalf = halfCounts.copy()
+                secondHalf = halfCounts.copy()
+                shuffle(firstHalf)
+                shuffle(secondHalf)
+                pairCounts = firstHalf + secondHalf
+            elif nTrials == 10:
+                # Short practice. For 75%, alternate 7 and 8 across blocks.
+                if pairPercent == 75 and conditions.thisN % 2:
+                    pairCounts = [0]*2 + [1]*4 + [2]*3 + [3]
+                else:
+                    pairCounts = [0]*3 + [1]*3 + [2]*2 + [3]*2
+                shuffle(pairCounts)
+            else:
+                raise ValueError("Pair schedule expects 10 or 40 trials per block")
+            
+            # Each tuple gives the zero-based updates that should contain a pair.
+            # combinations(..., 0) supplies the empty tuple for a catch trial.
+            pairOptions = {}
+            for pairK in range(4):
+                pairOptions[pairK] = [
+                    steps for steps in combinations(range(1, nSymbolSteps), pairK)
+                    if all(y - x >= minPairGap for x, y in zip(steps, steps[1:]))
+                ]
+            pairPlan = [
+                pairOptions[k][randint(0, len(pairOptions[k]))] for k in pairCounts
+            ]
             
             if eog_calib and conditions.thisN % 4 == 0:
                 trigger_start = None
@@ -1556,7 +1704,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 calib_dot.pos = calibration_positions[current_calib_index]
                 current_x = calibration_positions[current_calib_index][0]
                 trigN = '1'+ str(isTraining) + trigdic['calib'] + trigdic[str(x_to_axis_index[current_x])]
-                
+                light_dur = 0
                 eyeTrackerTriggerSent = 0
             else:
                 continueRoutine = False
@@ -1598,6 +1746,9 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 # update/draw components on each frame
                 # Run 'Each Frame' code from cond_setup_code
                 #current_point = x_points.index(calibration_positions[current_calib_index][0])
+                if frameN == 0:
+                    light_trig_eog.status = FINISHED
+                
                 if t > 4:
                     # --- Key handling ---
                     keys = kb.getKeys()
@@ -1607,6 +1758,12 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                         phase = "hold"
                         phase_start = t
                         calibration_done = False
+                        
+                        trigger_start = None       # Added
+                        eyeTrackerTriggerSent = 0  # Added
+                
+                        if int(expInfo['EEG']):
+                            port.setData(0)        # Reset any ongoing EEG trigger
                         
                         calib_dot.opacity = 1.0
                         calib_dot.pos = calibration_positions[current_calib_index]
@@ -1638,12 +1795,23 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                             p = min(1.0, elapsed / sample_duration)
                             calib_dot.lineWidth = 5.0 + 5.0 * np.sin(2*np.pi * p -np.pi/4) 
                             
-                            if trigger_start == None:
+                            if trigger_start is None:
                                 trigger_start = t
-                            
-                            trigN = '1'+ str(isTraining) + trigdic['calib'] + trigdic[str(x_to_axis_index[current_x])]
+                                light_start_frame = frameN
+                
+                                # Determine the duration of the light trigger in frames
+                                point_key = str(x_to_axis_index[current_x])
+                                light_dur = round(int(trigdiclight[point_key]) *
+                                                  int(expInfo['refreshRate']) / 240)
+                
+                            # EEG trigger
+                            trigN = '1' + str(isTraining) + trigdic['calib'] + trigdic[point_key]
                             sendTrigger(t-trigger_start, trigN, expInfo['EEG'], 0.05)
-                            if expInfo['eyeTracker'] == '1' and not eyeTrackerTriggerSent:
+                
+                            # Light trigger
+                            if expInfo['lightTrig'] and frameN-light_start_frame < light_dur:
+                                light_trig_eog.draw()
+                            if expInfo['eyeTracker'] and not eyeTrackerTriggerSent:
                                 ioServer.sendMessageEvent(text = 'trial_start', category = 'calibration_'+str(x_to_axis_index[current_x]))
                                 eyeTrackerTriggerSent = 1
                             if elapsed >= sample_duration:
@@ -1714,6 +1882,39 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                         # update status
                         calib_text_on_screen.status = FINISHED
                         calib_text_on_screen.setAutoDraw(False)
+                
+                # *light_trig_eog* updates
+                
+                # if light_trig_eog is starting this frame...
+                if light_trig_eog.status == NOT_STARTED and expInfo['lightTrig']:
+                    # keep track of start time/frame for later
+                    light_trig_eog.frameNStart = frameN  # exact frame index
+                    light_trig_eog.tStart = t  # local t and not account for scr refresh
+                    light_trig_eog.tStartRefresh = tThisFlipGlobal  # on global time
+                    win.timeOnFlip(light_trig_eog, 'tStartRefresh')  # time at next scr refresh
+                    # add timestamp to datafile
+                    thisExp.timestampOnFlip(win, 'light_trig_eog.started')
+                    # update status
+                    light_trig_eog.status = STARTED
+                    light_trig_eog.setAutoDraw(True)
+                
+                # if light_trig_eog is active this frame...
+                if light_trig_eog.status == STARTED:
+                    # update params
+                    pass
+                
+                # if light_trig_eog is stopping this frame...
+                if light_trig_eog.status == STARTED:
+                    if frameN >= (light_trig_eog.frameNStart + int(light_dur)):
+                        # keep track of stop time/frame for later
+                        light_trig_eog.tStop = t  # not accounting for scr refresh
+                        light_trig_eog.tStopRefresh = tThisFlipGlobal  # on global time
+                        light_trig_eog.frameNStop = frameN  # exact frame index
+                        # add timestamp to datafile
+                        thisExp.timestampOnFlip(win, 'light_trig_eog.stopped')
+                        # update status
+                        light_trig_eog.status = FINISHED
+                        light_trig_eog.setAutoDraw(False)
                 
                 # check for quit (typically the Esc key)
                 if defaultKeyboard.getKeys(keyList=["escape"]):
@@ -2215,7 +2416,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 # create an object to store info about Routine trial
                 trial = data.Routine(
                     name='trial',
-                    components=[image_a, image_b, image_c, image_d, fix_trial, roi],
+                    components=[fix_trial, roi, light_trig],
                 )
                 trial.status = NOT_STARTED
                 continueRoutine = True
@@ -2223,7 +2424,8 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 # Run 'Begin Routine' code from presentStim
                 #rects.colors=([1.0, 1.0, 1.0])
                 
-                frameCount = 0
+                plannedPairSteps = pairPlan[trials.thisN] # frameCount = 0
+                
                 responseGiven = False
                 targetPair = False
                 nrOfEntries = 0
@@ -2236,7 +2438,6 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 # Response window in seconds
                 MIN_RT = 0.250
                 MAX_RT = 1.000
-                INTERMEDIATE_IDX = 3  # 4th position
                 
                 eventType = None         # 'hit', 'fa', or None
                 eventOnset = None
@@ -2249,15 +2450,28 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 lureOnsets = []
                 
                 # List of components
-                imList = [image_a, image_b, image_c, image_d]
+                # imList = [image_a, image_b, image_c, image_d] # test v 24-08-26
+                
+                # Test version start
+                # Which symbol is currently shown at each of the four locations.
+                # 0-3 = non-target symbols, 4 = target
+                currentSymbols = [0, 0, 0, 0]
+                
+                # Whether symbols should currently be visible
+                symbolsVisible = True
+                
+                #test version end
                 
                 #trigN = '1'+ trigdic['start'] + trigdic[attendCond] + trigdic[save_hand] + trigdic['notResp']
                 trigN = '1'+ str(isTraining) + trigdic['start'] + trigdic[attendCond]
                 
                 # Make all the symbols visible
-                for im in imList:
-                    im.opacity = 1
-                keys = kb.getKeys()
+                #for im in imList:
+                #    im.opacity = 1
+                
+                
+                # keys = kb.getKeys()
+                kb.clearEvents()
                 
                 allPresentedSymbols = list()
                 
@@ -2319,7 +2533,7 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                     if sum(opacities) and frameConst-counter <= 1:  # frameConst == 1 on 60 Hz
                         opacities = [0, 0, 0, 0]
                         counter = 0
-                    else:
+                    elif sum(opacities):
                         counter += 1
                     
                     # Sync at 533.3(3) ms after the start
@@ -2338,80 +2552,43 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                     # -----------------------------
                     # Change symbol after every 183.3(3) ms
                     # -----------------------------
-                    if frameN % symShowFrames == 0 and not t > stimDur - waitRespTime:
+                    if (frameN % symShowFrames == 0 and t <= stimDur - waitRespTime
+                            and len(allPresentedSymbols) < nSymbolSteps):
+                        stepNow = len(allPresentedSymbols)
+                        att0, att1 = cond
                     
-                        # Take random images from the set
-                        randomSet = randImage[0:4]
-                        imCount = 0
-                        for im in imList:
-                            im.image = imageArray[randomSet[imCount]]
-                            imCount += 1
+                        # Start with the existing shuffled pool.
+                        randomSet = randImage[:4].copy()
+                        if stepNow in plannedPairSteps:
+                            randomSet[att0] = randomSet[att1] = 4
+                        elif randomSet[att0] == randomSet[att1] == 4:
+                            randomSet[cond[randint(0, 2)]] = randint(0, 4)
                     
-                        # Compute current on-screen state
-                        is_target = [('target' in im.image) for im in imList]
-                        att0, att1 = cond[0], cond[1]
+                        # Score the actual four codes after any changes.
+                        is_target = [symbol == 4 for symbol in randomSet]
                         hit_now = is_target[att0] and is_target[att1]
-                    
-                        # -----------------------------
-                        # Target-pair logic
-                        # -----------------------------
                         if hit_now:
-                            if frameN - frameCount >= waitNextPairFrames + symShowFrames:
-                                targetPair = True
-                                # Start a new valid target-pair epoch
-                                eventOnset = t
-                                eventResponded = False
-                                frameCount = frameN
+                            targetPair = True
+                            eventOnset = t
+                            eventResponded = False
+                            lureOnsets = []
                     
-                                # Target epoch takes priority over previous lure epochs
-                                lureOnsets = []
-                    
-                            else:
-                                # Break too-early repeated target pair
-                                selectRandLoc = cond[randint(0, 1)]
-                                replaceRandSymb = randint(0, 4)
-                                imList[selectRandLoc].image = nonTargetSet[replaceRandSymb]
-                                randomSet[selectRandLoc] = replaceRandSymb
-                    
-                                # IMPORTANT: recompute after replacement
-                                is_target = [('target' in im.image) for im in imList]
-                                hit_now = is_target[att0] and is_target[att1]
-                    
-                        # -----------------------------
-                        # Lure-event logic for FA windows
-                        # Must be OUTSIDE the hit_now branch
-                        # -----------------------------
-                        single_attended = (is_target[att0] ^ is_target[att1])
-                        intermediate_target = is_target[INTERMEDIATE_IDX]
-                    
-                        if attendCond in ('1+2', '3+4'):
-                            lure_now = single_attended
-                        else:
-                            lure_now = single_attended or intermediate_target
-                    
-                        # Do not treat true target-pair displays as lures
-                        if hit_now:
-                            lure_now = False
-                    
-                        # Only register lures when no target-pair response epoch is active
-                        if lure_now and (eventOnset is None):
+                        currentSymbols = randomSet.copy()
+                        single_attended = is_target[att0] ^ is_target[att1]
+                        middle_target = (
+                            abs(att1 - att0) == 2
+                            and is_target[(att0 + att1) // 2]
+                        )
+                        lure_now = (single_attended or middle_target) and not hit_now
+                        if lure_now and eventOnset is None:
                             lureOnsets.append(t)
+                        lureOnsets = [onset for onset in lureOnsets if t - onset <= MAX_RT]
                     
-                        # Keep only recent lure events
-                        lureOnsets = [
-                            onset for onset in lureOnsets
-                            if (t - onset) <= MAX_RT
-                        ]
-                    
-                        if not t > (stimDur - waitRespTime):
-                            allPresentedSymbols.append(copy.deepcopy(randomSet))
-                    #         if (int(expInfo['testRun']) or (isTraining and trials.thisN < int(nTrials/2))) and conditions.thisN < 3:
-                            if fb_pairs_save == 'on':
-                                if 'target' in imList[cond[0]].image and 'target' in imList[cond[1]].image:
-                                    mySound = sound.Sound('A', octave=3, hamming=True,
-                                                          speaker='Speaker', secs=0.100, volume=vol)
-                                    mySound.play()
-                    
+                        allPresentedSymbols.append(currentSymbols.copy())
+                        if fb_pairs_save == 'on' and hit_now:
+                            mySound = sound.Sound('A', octave=3, hamming=True, speaker='Speaker',
+                                                  secs=0.100, volume=vol)
+                            mySound.play()
                         shuffle(randImage)
                     
                     
@@ -2426,7 +2603,8 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                         else:
                             keys = 0
                     else:
-                        keys = kb.getKeys()
+                        keys = kb.getKeys(keyList=['space'], waitRelease=False)
+                    #    keys = kb.getKeys()
                     
                     if keys:
                         if 'space' in keys[-1].name:
@@ -2497,147 +2675,16 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                         eventOnset = None
                         lureOnsets = []
                     
-                    # Do not show the symbols if the presentation is over (response will be still recorded)
-                    if t > stimDur - waitRespTime and imList[0].opacity:
-                        for im in imList:
-                            im.opacity = 0
+                    if t <= stimDur - waitRespTime:
+                        for pos_idx, symbol_idx in enumerate(currentSymbols):
+                            stim_bank[pos_idx][symbol_idx].draw()
                     
-                    
-                    # *image_a* updates
-                    
-                    # if image_a is starting this frame...
-                    if image_a.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
-                        # keep track of start time/frame for later
-                        image_a.frameNStart = frameN  # exact frame index
-                        image_a.tStart = t  # local t and not account for scr refresh
-                        image_a.tStartRefresh = tThisFlipGlobal  # on global time
-                        win.timeOnFlip(image_a, 'tStartRefresh')  # time at next scr refresh
-                        # add timestamp to datafile
-                        thisExp.timestampOnFlip(win, 'image_a.started')
-                        # update status
-                        image_a.status = STARTED
-                        image_a.setAutoDraw(True)
-                    
-                    # if image_a is active this frame...
-                    if image_a.status == STARTED:
-                        # update params
-                        pass
-                    
-                    # if image_a is stopping this frame...
-                    if image_a.status == STARTED:
-                        # is it time to stop? (based on global clock, using actual start)
-                        if tThisFlipGlobal > image_a.tStartRefresh + stimDur-frameTolerance:
-                            # keep track of stop time/frame for later
-                            image_a.tStop = t  # not accounting for scr refresh
-                            image_a.tStopRefresh = tThisFlipGlobal  # on global time
-                            image_a.frameNStop = frameN  # exact frame index
-                            # add timestamp to datafile
-                            thisExp.timestampOnFlip(win, 'image_a.stopped')
-                            # update status
-                            image_a.status = FINISHED
-                            image_a.setAutoDraw(False)
-                    
-                    # *image_b* updates
-                    
-                    # if image_b is starting this frame...
-                    if image_b.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
-                        # keep track of start time/frame for later
-                        image_b.frameNStart = frameN  # exact frame index
-                        image_b.tStart = t  # local t and not account for scr refresh
-                        image_b.tStartRefresh = tThisFlipGlobal  # on global time
-                        win.timeOnFlip(image_b, 'tStartRefresh')  # time at next scr refresh
-                        # add timestamp to datafile
-                        thisExp.timestampOnFlip(win, 'image_b.started')
-                        # update status
-                        image_b.status = STARTED
-                        image_b.setAutoDraw(True)
-                    
-                    # if image_b is active this frame...
-                    if image_b.status == STARTED:
-                        # update params
-                        pass
-                    
-                    # if image_b is stopping this frame...
-                    if image_b.status == STARTED:
-                        # is it time to stop? (based on global clock, using actual start)
-                        if tThisFlipGlobal > image_b.tStartRefresh + stimDur-frameTolerance:
-                            # keep track of stop time/frame for later
-                            image_b.tStop = t  # not accounting for scr refresh
-                            image_b.tStopRefresh = tThisFlipGlobal  # on global time
-                            image_b.frameNStop = frameN  # exact frame index
-                            # add timestamp to datafile
-                            thisExp.timestampOnFlip(win, 'image_b.stopped')
-                            # update status
-                            image_b.status = FINISHED
-                            image_b.setAutoDraw(False)
-                    
-                    # *image_c* updates
-                    
-                    # if image_c is starting this frame...
-                    if image_c.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
-                        # keep track of start time/frame for later
-                        image_c.frameNStart = frameN  # exact frame index
-                        image_c.tStart = t  # local t and not account for scr refresh
-                        image_c.tStartRefresh = tThisFlipGlobal  # on global time
-                        win.timeOnFlip(image_c, 'tStartRefresh')  # time at next scr refresh
-                        # add timestamp to datafile
-                        thisExp.timestampOnFlip(win, 'image_c.started')
-                        # update status
-                        image_c.status = STARTED
-                        image_c.setAutoDraw(True)
-                    
-                    # if image_c is active this frame...
-                    if image_c.status == STARTED:
-                        # update params
-                        pass
-                    
-                    # if image_c is stopping this frame...
-                    if image_c.status == STARTED:
-                        # is it time to stop? (based on global clock, using actual start)
-                        if tThisFlipGlobal > image_c.tStartRefresh + stimDur-frameTolerance:
-                            # keep track of stop time/frame for later
-                            image_c.tStop = t  # not accounting for scr refresh
-                            image_c.tStopRefresh = tThisFlipGlobal  # on global time
-                            image_c.frameNStop = frameN  # exact frame index
-                            # add timestamp to datafile
-                            thisExp.timestampOnFlip(win, 'image_c.stopped')
-                            # update status
-                            image_c.status = FINISHED
-                            image_c.setAutoDraw(False)
-                    
-                    # *image_d* updates
-                    
-                    # if image_d is starting this frame...
-                    if image_d.status == NOT_STARTED and tThisFlip >= 0.0-frameTolerance:
-                        # keep track of start time/frame for later
-                        image_d.frameNStart = frameN  # exact frame index
-                        image_d.tStart = t  # local t and not account for scr refresh
-                        image_d.tStartRefresh = tThisFlipGlobal  # on global time
-                        win.timeOnFlip(image_d, 'tStartRefresh')  # time at next scr refresh
-                        # add timestamp to datafile
-                        thisExp.timestampOnFlip(win, 'image_d.started')
-                        # update status
-                        image_d.status = STARTED
-                        image_d.setAutoDraw(True)
-                    
-                    # if image_d is active this frame...
-                    if image_d.status == STARTED:
-                        # update params
-                        pass
-                    
-                    # if image_d is stopping this frame...
-                    if image_d.status == STARTED:
-                        # is it time to stop? (based on global clock, using actual start)
-                        if tThisFlipGlobal > image_d.tStartRefresh + stimDur-frameTolerance:
-                            # keep track of stop time/frame for later
-                            image_d.tStop = t  # not accounting for scr refresh
-                            image_d.tStopRefresh = tThisFlipGlobal  # on global time
-                            image_d.frameNStop = frameN  # exact frame index
-                            # add timestamp to datafile
-                            thisExp.timestampOnFlip(win, 'image_d.stopped')
-                            # update status
-                            image_d.status = FINISHED
-                            image_d.setAutoDraw(False)
+                    ## Do not show the symbols if the presentation is over (response will be still recorded)
+                    #if t > stimDur - waitRespTime and imList[0].opacity:
+                    #    for im in imList:
+                    #        im.opacity = 0
+                    if frameN == 0 and (isTraining or not int(expInfo['lightTrig'])):
+                        light_trig.status = FINISHED
                     
                     # *fix_trial* updates
                     
@@ -2716,6 +2763,39 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                             roi.status = FINISHED
                             roi.setAutoDraw(False)
                     
+                    # *light_trig* updates
+                    
+                    # if light_trig is starting this frame...
+                    if light_trig.status == NOT_STARTED and expInfo['lightTrig'] and (isTraining == 0):
+                        # keep track of start time/frame for later
+                        light_trig.frameNStart = frameN  # exact frame index
+                        light_trig.tStart = t  # local t and not account for scr refresh
+                        light_trig.tStartRefresh = tThisFlipGlobal  # on global time
+                        win.timeOnFlip(light_trig, 'tStartRefresh')  # time at next scr refresh
+                        # add timestamp to datafile
+                        thisExp.timestampOnFlip(win, 'light_trig.started')
+                        # update status
+                        light_trig.status = STARTED
+                        light_trig.setAutoDraw(True)
+                    
+                    # if light_trig is active this frame...
+                    if light_trig.status == STARTED:
+                        # update params
+                        pass
+                    
+                    # if light_trig is stopping this frame...
+                    if light_trig.status == STARTED:
+                        if frameN >= (light_trig.frameNStart + int(trigdiclight[attendCond])):
+                            # keep track of stop time/frame for later
+                            light_trig.tStop = t  # not accounting for scr refresh
+                            light_trig.tStopRefresh = tThisFlipGlobal  # on global time
+                            light_trig.frameNStop = frameN  # exact frame index
+                            # add timestamp to datafile
+                            thisExp.timestampOnFlip(win, 'light_trig.stopped')
+                            # update status
+                            light_trig.status = FINISHED
+                            light_trig.setAutoDraw(False)
+                    
                     # check for quit (typically the Esc key)
                     if defaultKeyboard.getKeys(keyList=["escape"]):
                         thisExp.status = FINISHED
@@ -2761,14 +2841,34 @@ def run(expInfo, thisExp, win, globalClock=None, thisSession=None):
                 # Run 'End Routine' code from presentStim
                 thisExp.addData('allStim', [allPresentedSymbols])
                 
+                observedPairSteps = [
+                    si for si, symbols in enumerate(allPresentedSymbols)
+                    if symbols[cond[0]] == symbols[cond[1]] == 4
+                ]
+                thisExp.addData('absNumOfTrials', absNumOfTrials)
+                thisExp.addData('isTraining', isTraining)
+                thisExp.addData('hand', save_hand)
+                thisExp.addData('pairPercent', pairPercent)
+                thisExp.addData('plannedPairSteps', list(plannedPairSteps))
+                thisExp.addData('observedPairSteps', observedPairSteps)
+                thisExp.addData('nPairs', len(observedPairSteps))
+                thisExp.addData('nUpdates', len(allPresentedSymbols))
+                thisExp.addData('pairPlanOK', (
+                    len(allPresentedSymbols) == nSymbolSteps
+                    and observedPairSteps == list(plannedPairSteps)
+                ))
+                
                 # Final check at end of trial to log missed responses
-                if not responseGiven:
-                    if targetPair:
-                        addData('miss', targetPair, sndFeedback_save, fb_pairs_save, absNumOfTrials, nrOfEntries,slowedDowntrials, isTraining, 0)  # Missed target
-                    elif nrOfEntries == 0:
-                        addData('correct rejection', targetPair, sndFeedback_save, fb_pairs_save, absNumOfTrials, nrOfEntries, slowedDowntrials, isTraining,'CR')  # No target, no response
+                if eventOnset is not None and not eventResponded:
+                    addData('miss', True, sndFeedback_save, fb_pairs_save, absNumOfTrials,
+                            nrOfEntries, slowedDowntrials, isTraining, 0)
                     nrOfEntries += 1
-                    responseGiven = True  # Mark as handled 
+                    eventOnset = None
+                    eventResponded = True
+                elif not targetPair and not responseGiven and nrOfEntries == 0:
+                    addData('correct rejection', False, sndFeedback_save, fb_pairs_save,
+                            absNumOfTrials, nrOfEntries, slowedDowntrials, isTraining, 'CR')
+                    nrOfEntries += 1
                 trials.addData('roi.numLooks', roi.numLooks)
                 if roi.numLooks:
                    trials.addData('roi.timesOn', roi.timesOn)
